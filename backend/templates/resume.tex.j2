@@ -1,0 +1,96 @@
+\documentclass[a4paper,8pt]{article}
+
+% Geometry
+\usepackage[a4paper,margin=0.3in]{geometry}
+
+% Force Helvetica everywhere
+\usepackage{helvet}
+\renewcommand{\rmdefault}{phv}   % Helvetica as serif replacement
+\renewcommand{\sfdefault}{phv}   % Helvetica for \sffamily too
+
+% Basics
+\usepackage{xcolor}
+\definecolor{resumeheading}{HTML}{<< heading_color >>}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[none]{hyphenat}
+
+% Keep vertical layout from stretching pages
+\raggedbottom
+
+% Line spacing (this is what makes it look "full")
+\renewcommand{\baselinestretch}{0.85}
+
+% Paragraphs: compact, no parskip (keeps lines closer)
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Compact itemize
+\setlist[itemize]{leftmargin=*, itemsep=0pt, topsep=0.25em, parsep=0pt, partopsep=0pt}
+
+% Section title formatting
+\titleformat*{\section}{\large\bfseries\sffamily}
+\titlespacing*{\section}{0pt}{0.4em}{0.2em}
+\newcommand{\ressection}[1]{\section*{\textcolor{resumeheading}{#1}}}
+
+% Auto-numbered project titles (numbers follow the projects actually included)
+\newcounter{project}
+\newcommand{\projtitle}[1]{%
+    \stepcounter{project}%
+    \textbf{\theproject. #1}%
+}
+
+\pagenumbering{gobble}
+
+\begin{document}
+
+\begin{center}
+    {\Huge \textbf{<< p.name|tex >>}}\\[0.2em]
+<% for line in header_lines %>
+    << line >>
+<% endfor %>
+\end{center}
+
+<% for s in sections %>
+\ressection{<< s.title|tex >>}
+<% if s.type == 'education' %>
+<% for e in s.entries %>
+\textbf{<< e.title|tex >>} \hfill << e.dates|tex >> \\
+<< e.institution|tex >> \hfill \textbf{<< e.score|tex >>}
+
+<% endfor %>
+<% elif s.type == 'skills' %>
+\begin{itemize}
+<% for e in s.entries %>
+    \item \textbf{<< e.label|tex >>:} << e['items']|tex >>
+<% endfor %>
+\end{itemize}
+
+<% elif s.type == 'certs' %>
+<% for e in s.entries %>
+\textbf{<< e.title|tex >>} \hfill << e.dates|tex >><< br if not loop.last >>
+<% endfor %>
+
+<% else %>
+<% for e in s.entries %>
+<% if s.type == 'projects' %>
+\projtitle{<< e.title|tex >><% if e.tech %> | << e.tech|tex >><% endif %>} \hfill << e.dates|tex >>
+<% elif s.type == 'experience' %>
+\textbf{<< e.title|tex >>}, \textit{<< e.company|tex >>}<% if e.location %> - << e.location|tex >><% endif %> \hfill << e.dates|tex >>
+<% else %>
+\textbf{<< e.title|tex >>}, \textit{<< e.org|tex >>}<% if e.location %>, << e.location|tex >><% endif %> \hfill << e.dates|tex >>
+<% endif %>
+<% if e.bullets %>
+\begin{itemize}
+<% for b in e.bullets %>
+    \item << b|tex >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+
+<% endfor %>
+<% endif %>
+<% endfor %>
+\end{document}

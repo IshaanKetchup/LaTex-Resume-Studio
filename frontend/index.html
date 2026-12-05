@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Editor</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{font-family:'DM Sans',sans-serif;color:#202b2a;background:#edf1ef;font-synthesis:none;--ink:#202b2a;--muted:#75817e;--line:#dce3e0;--paper:#fff;--ground:#edf1ef;--accent:#176b65;--accent-soft:#e5f1ee;--danger:#a8433c;--shadow:0 12px 32px rgba(27,48,44,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font-size:14px}button,input,textarea,select{font:inherit}button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}button:disabled{opacity:.36;cursor:default}textarea,input,select{outline-color:var(--accent)}
+.app-shell{height:100vh;min-height:560px;display:flex;flex-direction:column}.topbar{z-index:2;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(27,48,44,.035)}.brand{font:800 16px Manrope,sans-serif;letter-spacing:0;color:var(--ink);white-space:nowrap}.brand-mark{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:7px;background:var(--accent);color:white;font-size:13px}.top-actions{display:flex;align-items:center;gap:7px}.top-actions.primary{margin-left:auto}.top-actions.export{padding-left:12px;border-left:1px solid var(--line)}.status{font-size:12px;color:var(--muted);white-space:nowrap}.toolbar-btn{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#34413e;font-size:12px;font-weight:600;white-space:nowrap}.toolbar-btn:hover:not(:disabled){background:#f4f7f6;border-color:#bac8c3}.toolbar-btn.primary-btn{background:var(--accent);border-color:var(--accent);color:#fff}.toolbar-btn.primary-btn:hover:not(:disabled){background:#105850}.restore-select{max-width:190px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:white;color:#45524f;font-size:12px}
+.mobile-tabs{display:none}.workspace{display:grid;grid-template-columns:220px minmax(360px,1fr) minmax(420px,46%);flex:1;min-height:0}.sidebar{overflow:auto;padding:20px 12px;background:#f8faf9;border-right:1px solid var(--line)}.sidebar-label{padding:0 10px 10px;color:#8a9692;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.nav-profile,.nav-item{width:100%;border:0;background:transparent;color:#4b5955;text-align:left}.nav-profile{margin-bottom:20px;padding:10px;border-radius:6px;font-weight:600}.nav-profile:hover,.nav-row:hover{background:#edf3f1}.nav-profile.active,.nav-row.active{background:var(--accent-soft);color:#155b55}.nav-row{display:flex;align-items:center;gap:2px;margin:2px 0;border-radius:6px}.nav-item{min-width:0;flex:1;padding:9px 10px;border-radius:6px;font-size:12px;font-weight:600}.nav-item.truncated{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav-count{margin-left:5px;color:#82908b;font-size:10px;font-weight:500}.nav-move{width:24px;height:28px;border:0;border-radius:4px;background:transparent;color:#82908b}.nav-move:hover:not(:disabled){background:white;color:var(--accent)}.editor-pane{overflow:auto;padding:26px 30px 48px;background:var(--ground)}.editor-inner{width:min(100%,760px);margin:0 auto}.page-kicker{margin:0 0 5px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.page-title{margin:0 0 20px;font:700 23px Manrope,sans-serif;letter-spacing:0}.profile-form,.section-form{padding:20px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 7px rgba(27,48,44,.025)}.field-label{display:block;color:#63716c;font-size:11px;font-weight:600}.field-input,.field-area{display:block;width:100%;margin-top:6px;padding:9px 10px;border:1px solid #d9e1de;border-radius:5px;background:#fff;color:var(--ink);font-size:13px}.field-input:focus,.field-area:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(23,107,101,.1);outline:none}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.color-control{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #edf0ef}.color-control input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:5px;background:white;cursor:pointer}.color-copy{font-size:12px;font-weight:600}.color-value{margin-left:5px;color:var(--muted);font:11px 'DM Sans',sans-serif}.section-heading{display:flex;align-items:center;gap:14px;margin-bottom:16px}.section-title-input{min-width:0;flex:1;padding:4px 0;border:0;border-bottom:1px solid transparent;background:transparent;font:700 21px Manrope,sans-serif;color:var(--ink)}.section-title-input:focus{border-color:var(--accent);outline:0}.visibility-toggle{display:flex;align-items:center;gap:7px;color:#53615d;font-size:12px;white-space:nowrap}.visibility-toggle input,.entry-visibility input{width:15px;height:15px;accent-color:var(--accent)}.entry-card{margin-bottom:10px;border:1px solid var(--line);border-radius:7px;background:white;box-shadow:0 2px 5px rgba(27,48,44,.025)}.entry-card.is-hidden{border-style:dashed;opacity:.65}.entry-head{display:flex;align-items:center;gap:6px;min-height:50px;padding:8px 11px}.entry-title{min-width:0;flex:1;overflow:hidden;border:0;background:transparent;color:#2e3b37;text-align:left;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}.entry-action{min-width:29px;height:29px;padding:0 7px;border:1px solid transparent;border-radius:5px;background:transparent;color:#687571;font-size:12px}.entry-action:hover{border-color:var(--line);background:#f5f8f6}.entry-action.delete{color:var(--danger)}.entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 12px 14px}.entry-fields .field-input{margin-top:5px}.bullet-area{grid-column:1/-1;margin-top:3px}.bullet-title{margin-bottom:7px;color:#63716c;font-size:11px;font-weight:600}.bullet-row{display:flex;gap:6px;margin-bottom:6px}.field-area{min-height:58px;resize:vertical}.add-btn{padding:9px 13px;border:1px solid #bfd4cf;border-radius:6px;background:#fff;color:var(--accent);font-size:12px;font-weight:700}.add-btn:hover{background:var(--accent-soft)}.empty-hint{margin:0 0 14px;padding:16px;border:1px dashed #c9d4d0;border-radius:6px;color:#71807b;font-size:13px}.preview-pane{display:flex;min-width:0;flex-direction:column;border-left:1px solid var(--line);background:#e5e9e7}.preview-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);background:#f8faf9}.preview-heading{font:700 13px Manrope,sans-serif}.preview-subtitle{margin-left:auto;color:var(--muted);font-size:11px}.preview-frame{width:100%;flex:1;border:0;background:#d9dfdc}.preview-message{display:grid;flex:1;place-content:center;gap:8px;padding:24px;color:#5e6b67;text-align:center}.preview-message strong{font:700 14px Manrope,sans-serif}.preview-message.error{display:block;color:#8b312d;text-align:left;white-space:pre-wrap;overflow:auto;font:12px/1.5 'DM Sans',sans-serif}.preview-spinner{width:22px;height:22px;margin:auto;border:2px solid #c7d7d2;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1250px){.workspace{grid-template-columns:190px minmax(330px,1fr) minmax(350px,43%)}.topbar{gap:8px;padding:10px 14px}.top-actions{gap:5px}.toolbar-btn{padding:7px 8px}.status{display:none}}
+@media(max-width:950px){.app-shell{height:100dvh;min-height:0}.topbar{flex-wrap:wrap}.brand{margin-right:auto}.top-actions.primary{margin-left:0}.top-actions.export{padding-left:0;border-left:0}.mobile-tabs{display:flex;gap:4px;padding:6px 12px;border-bottom:1px solid var(--line);background:#fff}.mobile-tab{flex:1;padding:8px;border:0;border-radius:5px;background:transparent;color:#687571;font-size:12px;font-weight:700}.mobile-tab.active{background:var(--accent-soft);color:var(--accent)}.workspace{display:block;min-height:0}.workspace.show-preview .sidebar,.workspace.show-preview .editor-pane{display:none}.workspace.show-edit .preview-pane{display:none}.sidebar{display:flex;height:70px;gap:5px;overflow-x:auto;padding:8px;background:#f8faf9;border-right:0;border-bottom:1px solid var(--line)}.sidebar-label{display:none}.nav-profile{width:auto;min-width:132px;margin:0;padding:8px;font-size:11px;white-space:nowrap}.nav-row{min-width:150px;margin:0}.nav-item{padding:8px;font-size:11px}.editor-pane{height:calc(100% - 70px);padding:20px 16px 36px}.preview-pane{height:100%;border-left:0}.top-actions.export{display:none}.top-actions.primary .toolbar-btn{font-size:11px}}
+@media(max-width:560px){.topbar{gap:6px;padding:9px 12px}.brand{font-size:14px}.brand-mark{width:25px;height:25px;margin-right:5px}.top-actions.primary{width:100%;order:2}.top-actions.primary .toolbar-btn{flex:1}.restore-select{max-width:min(44vw,175px)}.top-actions:not(.primary){order:3}.top-actions .toolbar-btn{font-size:11px}.page-title{font-size:20px}.profile-form{padding:15px}.form-grid,.entry-fields{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-wrap:wrap}.section-title-input{flex-basis:100%}.visibility-toggle{padding:3px 0}.entry-head{gap:2px;padding:7px}.entry-action{min-width:26px;height:27px;padding:0 5px;font-size:11px}.editor-pane{padding:16px 12px 28px}.preview-head{padding:11px 12px}}
+</style>
+<style>
+.preview-body{position:relative;display:flex;flex:1;min-height:0}
+.preview-frame{width:100%;height:100%;flex:1;border:0;background:#d9dfdc}
+.preview-banner{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);padding:7px 10px;border:1px solid #c9d8d3;border-radius:5px;background:#fff;color:#35534d;font-size:11px;box-shadow:0 2px 8px rgba(27,48,44,.1)}
+.preview-banner.error{border-color:#e4c6c2;background:#fff8f7;color:#8b312d}
+.bullet-tools{display:flex;flex-direction:column;gap:3px}
+@media(max-width:950px){.top-actions.export{display:flex;width:100%;padding:0;border:0}.top-actions.export .toolbar-btn{flex:1}}
+</style>
+</head>
+<body class="bg-stone-100 text-stone-800 text-sm">
+<div id="root"></div>
+<script>
+const { useState, useEffect, useRef } = React;
+const h = htm.bind(React.createElement);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// Field definitions per section type (mirrors the LaTeX template in backend/templates)
+const SCHEMA = {
+  education:  { fields: [['title', 'Degree / certificate'], ['dates', 'Dates'], ['institution', 'Institution'], ['score', 'Score (e.g. CGPA: 8.6/10)']] },
+  skills:     { fields: [['label', 'Category'], ['items', 'Skills (comma-separated)']] },
+  experience: { fields: [['title', 'Job title'], ['company', 'Company'], ['location', 'Location'], ['dates', 'Dates']], bullets: 1 },
+  projects:   { fields: [['title', 'Project title'], ['tech', 'Technologies'], ['dates', 'Date']], bullets: 1 },
+  positions:  { fields: [['title', 'Role'], ['org', 'Organisation'], ['location', 'Location'], ['dates', 'Dates']], bullets: 1 },
+  certs:      { fields: [['title', 'Title'], ['dates', 'Date']] },
+};
+const PROFILE = [['name', 'Name'], ['subtitle', 'Subtitle'], ['email', 'Email'], ['phone', 'Phone'], ['linkedin', 'LinkedIn'], ['github', 'GitHub']];
+
+const api = async (url, opt) => {
+  const r = await fetch(url, opt);
+  if (!r.ok) { let t = await r.text(); try { t = JSON.parse(t).detail || t; } catch (e) {} throw new Error(t); }
+  return r;
+};
+const swap = (a, i, d) => { const j = i + d; if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; };
+
+const B = ({ c = '', ...p }) => h`<button type="button" class=${'toolbar-btn ' + c} ...${p} />`;
+
+const Field = ({ label, value, onChange }) => h`
+  <label class="field-label">${label}
+    <input class="field-input" value=${value || ''} onInput=${e => onChange(e.target.value)} />
+  </label>`;
+
+function Entry({ e, sch, num, first, last, set, move, del, toggle }) {
+  const [open, setOpen] = useState(!(e.title || e.label));
+  const bl = fn => set(x => { x.bullets = x.bullets || []; fn(x.bullets); });
+  const hidden = e.visible === false;
+  return h`
+  <div class=${'entry-card ' + (hidden ? 'is-hidden' : '')}>
+    <div class="entry-head">
+      <button class="entry-title" onClick=${() => setOpen(!open)}>
+        ${num ? num + '. ' : ''}${e.title || e.label || '(untitled)'}${hidden ? '  (hidden)' : ''}
+      </button>
+      <${B} c="entry-action" onClick=${() => move(-1)} disabled=${first} title="Move up">↑<//>
+      <${B} c="entry-action" onClick=${() => move(1)} disabled=${last} title="Move down">↓<//>
+      <${B} c="entry-action" onClick=${toggle}>${hidden ? 'Show' : 'Hide'}<//>
+      <${B} c="entry-action delete" onClick=${() => confirm('Delete this entry permanently?') && del()}>Delete<//>
+    </div>
+    ${open && h`
+    <div class="entry-fields">
+      ${sch.fields.map(([k, l]) => h`<${Field} key=${k} label=${l} value=${e[k]} onChange=${v => set(x => { x[k] = v; })} />`)}
+      ${sch.bullets && h`<div class="bullet-area">
+        <div class="bullet-title">Bullet points</div>
+        ${(e.bullets || []).map((b, j) => h`
+          <div key=${j} class="bullet-row">
+            <textarea rows="2" class="field-area" value=${b} onInput=${ev => bl(a => { a[j] = ev.target.value; })} />
+            <div class="bullet-tools">
+              <${B} c="entry-action" onClick=${() => bl(a => swap(a, j, -1))} disabled=${j === 0} title="Move bullet up">↑<//>
+              <${B} c="entry-action" onClick=${() => bl(a => swap(a, j, 1))} disabled=${j === (e.bullets.length - 1)} title="Move bullet down">↓<//>
+            </div>
+            <${B} c="entry-action delete" onClick=${() => bl(a => a.splice(j, 1))} title="Remove bullet">×<//>
+          </div>`)}
+        <${B} c="add-btn" onClick=${() => bl(a => a.push(''))}>+ Add bullet<//>
+      </div>`}
+    </div>`}
+  </div>`;
+}
+
+function App() {
+  const [data, setData] = useState(null);
+  const [saved, setSaved] = useState('');
+  const [sel, setSel] = useState('profile');
+  const [pv, setPv] = useState({ loading: true, url: '', err: '' });
+  const [pane, setPane] = useState('edit');
+  const [backups, setBackups] = useState([]);
+  const [msg, setMsg] = useState('');
+  const lastPreview = useRef('');
+  const previewObjectUrl = useRef('');
+  const dirty = data && JSON.stringify(data) !== saved;
+  const previewKey = data ? JSON.stringify(data) : '';
+
+  const load = async () => {
+    const d = await (await api('/api/resume')).json();
+    d.settings = d.settings || {};
+    d.settings.section_heading_color = d.settings.section_heading_color || '#00FFFF';
+    setData(d); setSaved(JSON.stringify(d));
+    setBackups(await (await api('/api/backups')).json());
+  };
+  useEffect(() => { load().catch(e => alert(e.message)); }, []);
+  useEffect(() => {
+    const f = e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f);
+  }, [dirty]);
+  useEffect(() => {
+    const resumeData = data;
+    if (!resumeData || typeof resumeData !== 'object' || previewKey === lastPreview.current) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setPv(current => ({ ...current, loading: true, err: '' }));
+      try {
+        const r = await api('/api/preview', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(resumeData), signal: controller.signal
+        });
+        const objectUrl = URL.createObjectURL(await r.blob());
+        if (controller.signal.aborted) { URL.revokeObjectURL(objectUrl); return; }
+        if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+        previewObjectUrl.current = objectUrl;
+        lastPreview.current = previewKey;
+        setPv({ url: objectUrl, loading: false, err: '' });
+      } catch (e) {
+        if (!controller.signal.aborted) setPv(current => ({ ...current, loading: false, err: e.message }));
+      }
+    }, 850);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [previewKey]);
+  useEffect(() => () => {
+    if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+  }, []);
+  if (!data) return h`<p class="p-8">Loading…</p>`;
+
+  const upd = fn => { const d = structuredClone(data); fn(d); setData(d); };
+  const secOf = d => d.sections.find(s => s.id === sel);
+  const sec = secOf(data);
+  const sch = sec && SCHEMA[sec.type];
+
+  const save = async () => {
+    if (!dirty) return;
+    await api('/api/resume', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    setSaved(JSON.stringify(data)); setMsg('Saved');
+    setBackups(await (await api('/api/backups')).json());
+  };
+  const run = fn => async (...a) => { try { await fn(...a); } catch (e) { alert(e.message); } };
+  const revert = () => { if (!dirty || confirm('Discard unsaved changes?')) load(); };
+  const restore = run(async name => {
+    if (!name || !confirm('Restore this earlier version? Your current saved version is kept as a backup.')) return;
+    await save(); await api('/api/restore/' + name, { method: 'POST' }); await load(); setMsg('Restored');
+  });
+  const dl = run(async kind => { await save(); location.href = `/api/export/${kind}?download=1`; });
+
+  const moveSec = (id, d) => upd(x => swap(x.sections, x.sections.findIndex(s => s.id === id), d));
+  const addEntry = () => upd(d => {
+    const e = { id: uid(), visible: true };
+    sch.fields.forEach(([k]) => { e[k] = ''; });
+    if (sch.bullets) e.bullets = [''];
+    secOf(d).entries.push(e);
+  });
+  const ent = (id, fn) => upd(d => fn(secOf(d).entries.find(x => x.id === id)));
+
+  let n = 0;
+  const nums = sec ? sec.entries.map(e => (sec.type === 'projects' && e.visible !== false ? ++n : 0)) : [];
+
+  return h`
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">R</span>Resume editor</div>
+      <div class="top-actions primary">
+        <${B} c="primary-btn" onClick=${run(save)} disabled=${!dirty}>Save changes<//>
+        <${B} onClick=${revert} disabled=${!dirty}>Discard<//>
+        <span class="status">${dirty ? 'Unsaved changes' : msg}</span>
+      </div>
+      <div class="top-actions">
+        <select class="restore-select" value="" onChange=${e => restore(e.target.value)}>
+          <option value="">Restore version…</option>
+          ${backups.map(b => h`<option key=${b} value=${b}>${b.slice(7, 11)}-${b.slice(11, 13)}-${b.slice(13, 15)} ${b.slice(16, 18)}:${b.slice(18, 20)}:${b.slice(20, 22)}</option>`)}
+        </select>
+      </div>
+      <div class="top-actions export">
+        <${B} onClick=${() => dl('pdf')}>Download PDF<//>
+        <${B} onClick=${() => dl('tex')}>.tex<//>
+        <${B} onClick=${() => dl('zip')}>Overleaf ZIP<//>
+      </div>
+    </header>
+    <div class="mobile-tabs">
+      <button class=${'mobile-tab ' + (pane === 'edit' ? 'active' : '')} onClick=${() => setPane('edit')}>Edit</button>
+      <button class=${'mobile-tab ' + (pane === 'preview' ? 'active' : '')} onClick=${() => setPane('preview')}>Preview</button>
+    </div>
+    <div class=${'workspace show-' + pane}>
+      <nav class="sidebar">
+        <div class="sidebar-label">Resume</div>
+        <button class=${'nav-profile ' + (sel === 'profile' ? 'active' : '')} onClick=${() => setSel('profile')}>Personal information</button>
+        ${data.sections.map((s, i) => h`
+          <div key=${s.id} class=${'nav-row ' + (sel === s.id ? 'active' : '')}>
+            <button class=${'nav-item truncated ' + (s.visible === false ? 'line-through' : '')} onClick=${() => setSel(s.id)}>
+              ${s.title}<span class="nav-count">${s.entries.filter(e => e.visible !== false).length}/${s.entries.length}</span>
+            </button>
+            <button class="nav-move" disabled=${i === 0} onClick=${() => moveSec(s.id, -1)} title="Move section up">↑</button>
+            <button class="nav-move" disabled=${i === data.sections.length - 1} onClick=${() => moveSec(s.id, 1)} title="Move section down">↓</button>
+          </div>`)}
+      </nav>
+      <main class="editor-pane">
+        <div class="editor-inner">
+        ${sel === 'profile' && h`
+          <p class="page-kicker">Resume details</p>
+          <h2 class="page-title">Personal information</h2>
+          <div class="profile-form">
+            <div class="form-grid">
+            ${PROFILE.map(([k, l]) => h`<${Field} key=${k} label=${l} value=${data.profile[k]} onChange=${v => upd(d => { d.profile[k] = v; })} />`)}
+            </div>
+            <label class="color-control">
+              <input type="color" aria-label="Section heading color" value=${data.settings.section_heading_color || '#00FFFF'} onInput=${e => upd(d => { d.settings.section_heading_color = e.target.value.toUpperCase(); })} />
+              <span class="color-copy">Section heading color <span class="color-value">${data.settings.section_heading_color || '#00FFFF'}</span></span>
+            </label>
+          </div>`}
+        ${sec && h`
+          <p class="page-kicker">Resume section</p>
+          <div class="section-heading">
+            <input class="section-title-input" aria-label="Section title" value=${sec.title} onInput=${e => upd(d => { secOf(d).title = e.target.value; })} />
+            <label class="visibility-toggle"><input type="checkbox" checked=${sec.visible !== false} onChange=${e => upd(d => { secOf(d).visible = e.target.checked; })} /> Show section in resume</label>
+          </div>
+          ${sec.entries.length === 0 && h`<p class="empty-hint">No entries yet. Add the first one below.</p>`}
+          ${sec.entries.map((e, i) => h`<${Entry} key=${e.id} e=${e} sch=${sch} num=${nums[i]} first=${i === 0} last=${i === sec.entries.length - 1}
+            set=${fn => ent(e.id, fn)} move=${d => upd(x => swap(secOf(x).entries, i, d))}
+            toggle=${() => ent(e.id, x => { x.visible = x.visible === false; })}
+            del=${() => upd(x => { secOf(x).entries.splice(i, 1); })} />`)}
+          <${B} c="add-btn" onClick=${addEntry}>+ Add entry<//>`}
+        </div>
+      </main>
+      <aside class="preview-pane">
+        <div class="preview-head"><span class="preview-heading">PDF preview</span><span class="preview-subtitle">${pv.loading ? 'Updating…' : pv.err ? 'Preview unavailable' : 'Live'}</span></div>
+        <div class="preview-body">
+          ${pv.url && h`<iframe class="preview-frame" title="Resume PDF preview" src=${pv.url} />`}
+          ${!pv.url && pv.loading && h`<div class="preview-message"><span class="preview-spinner"></span><strong>Preparing preview</strong><span>Your latest changes will appear here.</span></div>`}
+          ${!pv.url && pv.err && h`<pre class="preview-message error">${pv.err}</pre>`}
+          ${pv.url && pv.loading && h`<div class="preview-banner">Updating preview…</div>`}
+          ${pv.url && pv.err && h`<div class="preview-banner error">${pv.err}</div>`}
+        </div>
+      </aside>
+    </div>
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App} />`);
+</script>
+</body>
+</html>
